@@ -93,21 +93,24 @@
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   position: relative;
   overflow: hidden;
+  color: var(--safari-rust) !important;
 }
 .btn-elite-answer:hover {
   border-color: var(--safari-gold);
+  background-color: #fdfdfd;
+  color: var(--safari-rust) !important;
   transform: translateY(-3px);
   box-shadow: 0 5px 15px rgba(0,0,0,0.05);
 }
 .btn-elite-answer.selected {
-  background-color: var(--safari-green);
-  border-color: var(--safari-green);
-  color: white;
+  background-color: var(--safari-green) !important;
+  border-color: var(--safari-green) !important;
+  color: white !important;
 }
 .btn-elite-answer.respad-selected {
-  background-color: var(--respad-blue);
-  border-color: var(--respad-blue);
-  color: white;
+  background-color: var(--respad-blue) !important;
+  border-color: var(--respad-blue) !important;
+  color: white !important;
 }
 .option-indicator {
   width: 32px;

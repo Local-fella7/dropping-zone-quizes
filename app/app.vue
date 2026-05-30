@@ -37,7 +37,7 @@ h1, h2, h3, .playfair {
 
 .btn-safari {
   background-color: var(--safari-green);
-  color: white;
+  color: white !important;
   border: none;
   font-weight: 700;
   letter-spacing: 1px;
@@ -49,7 +49,7 @@ h1, h2, h3, .playfair {
 
 .btn-respad {
   background-color: var(--respad-blue);
-  color: white;
+  color: white !important;
   border: none;
   font-weight: 700;
   letter-spacing: 1px;
@@ -59,10 +59,18 @@ h1, h2, h3, .playfair {
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.btn-safari:hover, .btn-respad:hover {
-  color: white;
+.btn-safari:hover {
+  background-color: #2c4d47;
+  color: white !important;
   transform: scale(1.02) translateY(-3px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 20px rgba(67, 118, 108, 0.3);
+}
+
+.btn-respad:hover {
+  background-color: #0a58ca;
+  color: white !important;
+  transform: scale(1.02) translateY(-3px);
+  box-shadow: 0 10px 20px rgba(13, 110, 253, 0.3);
 }
 
 .form-control {
