@@ -31,7 +31,8 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
-    googleScriptUrl: process.env.GOOGLE_SCRIPT_URL
+    spearScriptUrl: process.env.SPEAR_SCRIPT_URL,
+    respadScriptUrl: process.env.RESPAD_SCRIPT_URL
   },
   vite: {
     server: {
