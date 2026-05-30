@@ -106,7 +106,7 @@ const allQuestions = [
     correct: 'Kili'
   },
   {
-    q: 'The two types of itineraries the system produces are?',
+    q: 'The two formats of itineraries the system produces are?',
     options: ['PDF and Word Document', 'Word Document and Web Page', 'PDF and HTML', 'Excel and PDF'],
     correct: 'PDF and HTML'
   }
