@@ -72,9 +72,12 @@
         </div>
       </div>
 
+      <!-- Passport Stamping State -->
       <div v-if="submitting" class="text-center mt-4 animate__animated animate__fadeIn">
-        <div class="spinner-border mb-2" :style="{ color: isSpear ? 'var(--safari-green)' : 'var(--respad-blue)' }" role="status"></div>
-        <p class="text-muted small fw-bold text-uppercase ls-1">Securing responses to database...</p>
+        <div class="passport-stamp mb-3">
+          <div style="transform: rotate(-5deg);">CERTIFIED</div>
+        </div>
+        <p class="text-muted small fw-bold text-uppercase ls-1">Stamping your record... Please wait.</p>
       </div>
 
     </div>
@@ -142,6 +145,34 @@ const textAnswer = ref('')
 const submitting = ref(false)
 const selectedOption = ref(null)
 
+const playAudio = (type) => {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    
+    if (type === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(10, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+    } else if (type === 'stamp') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(100, ctx.currentTime);
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+    }
+    
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.2);
+  } catch (e) {
+    console.warn('Audio feedback not supported or blocked');
+  }
+}
+
 const spearQuestions = [
   { q: 'Does the system allow you to raise an itinerary without dates?', type: 'choice', options: ['True', 'False'], correct: 'True' },
   { q: 'The concession fee is the fee to be charged when visitors are sleeping inside the park.', type: 'choice', options: ['True', 'False'], correct: 'True' },
@@ -156,7 +187,7 @@ const spearQuestions = [
   { q: 'Which document carries a summary of all the information about a particular safari, and can be given to a guide or driver?', type: 'choice', options: ['Itinerary', 'File Cover', 'Itemized Quote', 'All of the Above'], correct: 'File Cover' },
   { q: 'For you to create an invoice, the safari booking must be under which status?', type: 'choice', options: ['Provisional', 'Confirmed', 'Enquiry', 'All of the above'], correct: 'Confirmed' },
   { q: 'Which type of service does Zanzibar Excursions fall in the system?', type: 'choice', options: ['Activities and Experience', 'Packages', 'Parks', 'Transport'], correct: 'Packages' },
-  { q: 'Which colors are used to represent the status of a safari on the system?', type: 'choice', options: ['Gray, Yellow, Red, Pink and Green', 'Yellow, Red, Pink, Blue and Gray', 'Red, Pink, Blue, Orange and Gray', 'Yellow, Blue, Orange and Gray'], correct: 'Yellow, Red, Pink, Blue and Gray' },
+  { q: 'Which colors are used to represent the status of a safari on the system?', type: 'choice', options: ['Gray, Yellow, Red, Pink and Green', 'Yellow, Red, Pink, Blue and Gray', 'Red, Pink, Blue, Orange and Gray', 'Yellow, Blue, Orange and Gray'], correct: 'Gray, Yellow, Red, Pink and Green' },
   { q: 'Which function allows you to assign or add vehicles to a confirmed safari?', type: 'choice', options: ['Vehicle Chart', 'Operations', 'Transport', 'None of the Above'], correct: 'Operations' },
   { q: 'Which function allows you to replicate a particular safari in the system?', type: 'choice', options: ['Clone', 'Copy', 'Move', 'All of the above'], correct: 'Clone' },
   { q: 'Which function allows changing the arrival date of a safari in the system?', type: 'choice', options: ['Manage date', 'Lock Safari', 'Remove Service', 'Edit service'], correct: 'Manage date' },
@@ -196,6 +227,7 @@ onMounted(() => {
 })
 
 async function handleAnswer(choice) {
+  playAudio('pop');
   selectedOption.value = choice
   setTimeout(async () => {
     answers.value.push(choice)
@@ -211,9 +243,9 @@ async function handleAnswer(choice) {
 }
 
 async function submitQuiz() {
+  playAudio('stamp');
   submitting.value = true
 
-  // Score only the questions that have a defined correct answer
   const score = answers.value.filter((a, i) => {
     return questions.value[i].correct !== null && a === questions.value[i].correct
   }).length
@@ -224,7 +256,6 @@ async function submitQuiz() {
   const body = { ...user, score, total: gradedTotal, test }
 
   if (!isSpear) {
-    // Map text answers to the payload based on original question content
     const findAns = (qText) => {
       const idx = questions.value.findIndex(q => q.q === qText)
       return idx !== -1 ? answers.value[idx] : ''

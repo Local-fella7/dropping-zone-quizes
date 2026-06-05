@@ -95,4 +95,29 @@ h1, h2, h3, .playfair {
   opacity: 0;
   transform: translateY(10px);
 }
+
+/* Passport Stamp Animation */
+@keyframes stamp {
+  0% { transform: scale(3) rotate(-15deg); opacity: 0; }
+  80% { transform: scale(0.9) rotate(-15deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-15deg); opacity: 1; }
+}
+
+.passport-stamp {
+  width: 120px;
+  height: 120px;
+  border: 4px solid var(--safari-rust);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--safari-rust);
+  font-weight: 900;
+  font-family: 'Playfair Display', serif;
+  text-transform: uppercase;
+  animation: stamp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  margin: 0 auto 1.5rem;
+  background: white;
+  box-shadow: inset 0 0 10px rgba(118, 69, 59, 0.1);
+}
 </style>

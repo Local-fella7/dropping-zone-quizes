@@ -26,6 +26,10 @@ export default defineNuxtConfig({
         {
           src: 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js',
           tagPosition: 'bodyClose'
+        },
+        {
+          src: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          tagPosition: 'bodyClose'
         }
       ]
     }

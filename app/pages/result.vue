@@ -26,6 +26,13 @@
             </div>
 
             <div class="d-grid gap-3">
+              <button 
+                v-if="passed" 
+                @click="downloadCertificate" 
+                class="btn btn-outline-safari py-3 fw-bold fs-5 mb-2"
+              >
+                📜 DOWNLOAD CERTIFICATE
+              </button>
               <NuxtLink to="/" :class="isSpear ? 'btn btn-safari py-3 fs-5' : 'btn btn-respad py-3 fs-5'">
                 {{ percentage >= 70 ? 'RETURN TO BASE' : 'RETRY ASSESSMENT' }}
               </NuxtLink>
@@ -42,6 +49,21 @@
   </div>
 </template>
 
+<style scoped>
+.btn-outline-safari {
+  border: 2px solid var(--safari-green);
+  color: var(--safari-green);
+  background: transparent;
+  padding: 1rem;
+  border-radius: 1rem;
+  transition: all 0.3s ease;
+}
+.btn-outline-safari:hover {
+  background: var(--safari-green);
+  color: white;
+}
+</style>
+
 <script setup>
 const route = useRoute()
 const score = Number(route.query.score) || 0
@@ -50,6 +72,9 @@ const test = route.query.test
 const isSpear = test === 'spear'
 const label = isSpear ? 'Spear Safari' : 'RESPAD'
 const percentage = Math.round((score / total) * 100)
+const passed = percentage >= 70
+
+const user = ref({ name: 'Candidate' })
 
 const grade = computed(() => {
   if (percentage >= 70) return 'Pass'
@@ -93,7 +118,116 @@ const message = computed(() => {
   return `Further training is required before attempting the ${label} assessment again. Please coordinate with your supervisor.`
 })
 
+const downloadCertificate = () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({
+    orientation: 'landscape',
+    unit: 'mm',
+    format: 'a4'
+  });
+
+  const pageWidth = 297;
+  const pageHeight = 210;
+
+  // 1. BACKGROUND & BASE
+  doc.setFillColor(248, 250, 229); // Safari Cream
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  // 2. LUXURY BORDERS
+  // Outer Thick Border
+  doc.setDrawColor(177, 148, 112); // Safari Gold
+  doc.setLineWidth(4);
+  doc.rect(8, 8, pageWidth - 16, pageHeight - 16);
+
+  // Inner Thin Accent
+  doc.setDrawColor(67, 118, 108); // Safari Green
+  doc.setLineWidth(0.5);
+  doc.rect(12, 12, pageWidth - 24, pageHeight - 24);
+
+  // 3. HEADER
+  doc.setTextColor(67, 118, 108);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('SPEAR SAFARI SOFTWARE ECOSYSTEM', pageWidth / 2, 25, { align: 'center' });
+
+  doc.setTextColor(118, 69, 59); // Safari Rust
+  doc.setFont('times', 'bold');
+  doc.setFontSize(48);
+  doc.text('CERTIFICATE', pageWidth / 2, 50, { align: 'center' });
+  
+  doc.setFontSize(22);
+  doc.setFont('times', 'italic');
+  doc.text('OF COMPLETION & EXCELLENCE', pageWidth / 2, 62, { align: 'center' });
+
+  // 4. MAIN CONTENT
+  doc.setTextColor(67, 118, 108);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(14);
+  doc.text('This credential is formally presented to', pageWidth / 2, 85, { align: 'center' });
+
+  // Recipient Name
+  doc.setTextColor(118, 69, 59);
+  doc.setFont('times', 'bold');
+  doc.setFontSize(38);
+  doc.text(user.value.name.toUpperCase(), pageWidth / 2, 105, { align: 'center' });
+
+  // Underline for name
+  doc.setDrawColor(177, 148, 112);
+  doc.setLineWidth(1);
+  doc.line(70, 108, pageWidth - 70, 108);
+
+  // Status
+  doc.setTextColor(67, 118, 108);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(14);
+  doc.text(`For demonstrating professional proficiency and technical mastery of the`, pageWidth / 2, 122, { align: 'center' });
+  
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text(`${label.toUpperCase()} SYSTEM`, pageWidth / 2, 132, { align: 'center' });
+
+  // 5. STATS BOX (GOLDBACK)
+  doc.setFillColor(177, 148, 112);
+  doc.roundedRect(pageWidth / 2 - 30, 142, 60, 15, 3, 3, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.text(`SCORE: ${percentage}%`, pageWidth / 2, 152, { align: 'center' });
+
+  // 6. FOOTER SECTION
+  // Signature Line
+  doc.setDrawColor(118, 69, 59);
+  doc.setLineWidth(0.5);
+  doc.line(40, 185, 110, 185);
+  doc.setTextColor(118, 69, 59);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('DIRECTOR OF OPERATIONS', 75, 192, { align: 'center' });
+
+  // Date/ID Line
+  const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+  const certId = 'SS-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+  
+  doc.setTextColor(67, 118, 108);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Date: ${date}`, pageWidth - 80, 185, { align: 'center' });
+  doc.setFontSize(8);
+  doc.text(`Verification ID: ${certId}`, pageWidth - 80, 192, { align: 'center' });
+
+  // 7. DECORATIVE SEAL
+  doc.setDrawColor(177, 148, 112);
+  doc.setLineWidth(1);
+  doc.circle( pageWidth / 2, 185, 12);
+  doc.setFontSize(6);
+  doc.text('OFFICIAL', pageWidth / 2, 184, { align: 'center' });
+  doc.text('SEAL', pageWidth / 2, 188, { align: 'center' });
+
+  doc.save(`${user.value.name.replace(/\s+/g, '_')}_Spear_Certification.pdf`);
+};
+
 onMounted(() => {
+  const savedUser = sessionStorage.getItem('quiz_user');
+  if (savedUser) user.value = JSON.parse(savedUser);
+
   if (percentage >= 70 && typeof confetti === 'function') {
     confetti({
       particleCount: 150,
